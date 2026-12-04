@@ -3,6 +3,7 @@ package com.yehu.whyclock
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -175,11 +176,26 @@ private fun DrawScope.dibujarDigital(ahora: Long, c: Colores, tf: android.graphi
     val tamMin = if (compacto) 23f else 20f
     drawIntoCanvas { lienzo ->
         val nc = lienzo.nativeCanvas
-        nc.drawText("%02d".format(h12), s.x(78.3f), s.y(112f), pincel(tf, tamHora * s.e, c.dTinta, Paint.Align.RIGHT))
-        nc.drawText("%02d".format(m), s.x(138f), s.y(101.5f + (tamMin - 13.6f) * 0.35f), pincel(tf, tamMin * s.e, c.dTinta, Paint.Align.LEFT))
         val pm = h24 >= 12
-        nc.drawText("PM", s.x(197f), s.y(112f), pincel(tf, 9f * s.e, if (pm) c.dTinta else c.dApagado, Paint.Align.RIGHT))
-        nc.drawText("AM", s.x(197f), s.y(129.5f), pincel(tf, 9f * s.e, if (!pm) c.dTinta else c.dApagado, Paint.Align.RIGHT))
+        val pPm = pincel(tf, 9f * s.e, if (pm) c.dTinta else c.dApagado, Paint.Align.RIGHT)
+        val pAm = pincel(tf, 9f * s.e, if (!pm) c.dTinta else c.dApagado, Paint.Align.RIGHT)
+        /* Cada texto se mide en su lugar: la hora no pasa de la regla y los minutos no tocan el PM,
+           con cualquier letra y en cualquier pantalla */
+        val pHora = pincel(tf, tamHora * s.e, c.dTinta, Paint.Align.RIGHT)
+        val textoHora = "%02d".format(h12)
+        val cabeHora = (78.3f - 3f) * s.e
+        pHora.measureText(textoHora).let { a -> if (a > cabeHora) pHora.textSize *= cabeHora / a }
+        val pMin = pincel(tf, tamMin * s.e, c.dTinta, Paint.Align.LEFT)
+        val textoMin = "%02d".format(m)
+        val cabeMin = s.x(197f) - maxOf(pPm.measureText("PM"), pAm.measureText("AM")) - 6f * s.e - s.x(138f)
+        pMin.measureText(textoMin).let { a -> if (a > cabeMin) pMin.textSize *= cabeMin / a }
+        /* Los minutos centrados en la flecha */
+        val fm = pMin.fontMetrics
+        val bMin = android.graphics.Rect(); pMin.getTextBounds("0", 0, 1, bMin)
+        nc.drawText(textoHora, s.x(78.3f), s.y(112f), pHora)
+        nc.drawText(textoMin, s.x(138f), s.y(100f) - bMin.exactCenterY(), pMin)
+        nc.drawText("PM", s.x(197f), s.y(112f), pPm)
+        nc.drawText("AM", s.x(197f), s.y(129.5f), pAm)
     }
 }
 
@@ -228,10 +244,14 @@ fun CalendarioMes(ahora: Long, c: Colores) {
     val dias = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
     val anterior = (primero.clone() as Calendar).apply { add(Calendar.MONTH, -1) }.getActualMaximum(Calendar.DAY_OF_MONTH)
     val celdas = ceil((inicio + dias) / 7f).toInt() * 7
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val lado = min(maxWidth.value / 7f, 56f)
+    /* Llena el espacio que le den, a lo ancho y a lo alto: el mismo tamaño relativo en cualquier pantalla */
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val filas = celdas / 7
+        val porAlto = if (maxHeight.value.isFinite() && maxHeight.value > 0f)
+            (maxHeight.value - 2f * filas) / (filas / 1.15f + 1f / 1.3f) else Float.MAX_VALUE
+        val lado = min(maxWidth.value / 7f, porAlto)
         val tam = (lado * 0.42f).sp * Letras.factor()
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.width((lado * 7f).dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row {
                 listOf("L", "M", "X", "J", "V", "S", "D").forEach {
                     Box(Modifier.weight(1f).aspectRatio(1.3f), contentAlignment = Alignment.Center) {
