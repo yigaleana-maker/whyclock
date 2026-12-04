@@ -83,7 +83,7 @@ fun DrawScope.caraGrande(ahora: Long, tinta: Color, tenue: Color, acento: Color,
         val hora = i % 5 == 0
         rotate(i * 6f, c) { drawLine(if (hora) tinta else tenue, p(100f, 8f), p(100f, if (hora) 24f else 16f), (if (hora) 2.8f else 1.1f) * e, StrokeCap.Round) }
     }
-    val pincel = Paint().apply { isAntiAlias = true; typeface = tf; textSize = 25 * e; color = tinta.toArgb(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+    val pincel = Paint().apply { isAntiAlias = true; typeface = tf; textSize = 25 * e * Letras.factor(); color = tinta.toArgb(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
     listOf(12 to 0.0, 3 to 90.0, 6 to 180.0, 9 to 270.0).forEach { (n, g) ->
         val a = Math.toRadians(g)
         val q = p((100 + 60 * sin(a)).toFloat(), (100 - 60 * cos(a) + 9).toFloat())

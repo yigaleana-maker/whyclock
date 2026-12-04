@@ -94,7 +94,7 @@ private fun DrawScope.escala(): Escala {
 }
 
 private fun pincel(tf: android.graphics.Typeface, tam: Float, color: Color, alin: Paint.Align) = Paint().apply {
-    isAntiAlias = true; typeface = tf; textSize = tam; this.color = color.toArgb(); textAlign = alin
+    isAntiAlias = true; typeface = tf; textSize = tam * Letras.factor(); this.color = color.toArgb(); textAlign = alin
 }
 
 /* ——— Pantalla 1: el reloj analógico de rayos ——— */
@@ -229,7 +229,7 @@ fun CalendarioMes(ahora: Long, c: Colores) {
     val celdas = ceil((inicio + dias) / 7f).toInt() * 7
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val lado = min(maxWidth.value / 7f, 56f)
-        val tam = (lado * 0.42f).sp
+        val tam = (lado * 0.42f).sp * Letras.factor()
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row {
                 listOf("L", "M", "X", "J", "V", "S", "D").forEach {

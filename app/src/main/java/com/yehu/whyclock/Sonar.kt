@@ -146,7 +146,7 @@ internal fun PantallaSonando(hora: String, temporizador: Boolean, nombre: String
             }
         }
         val horaTexto: @Composable () -> Unit = {
-            Text(hora, color = Color.White, fontFamily = f, fontSize = tamHora.sp, lineHeight = tamHora.sp, maxLines = 1, softWrap = false)
+            Text(hora, color = Color.White, fontFamily = f, fontSize = tamHora.sp * Letras.factor(), lineHeight = tamHora.sp * Letras.factor(), maxLines = 1, softWrap = false)
         }
         val nombreTexto: @Composable () -> Unit = {
             if (nombre != null) Text(nombre, color = Color.White.copy(alpha = 0.65f), fontFamily = JOST_S, fontSize = 20.sp, maxLines = 1)

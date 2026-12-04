@@ -102,4 +102,7 @@ object Letras {
     fun de(ctx: Context, id: Int): Typeface = cache.getOrPut(id) { ResourcesCompat.getFont(ctx, id) ?: Typeface.DEFAULT }
     fun digitos(ctx: Context): Typeface = de(ctx, when (Ajustes.letra) { "concert" -> R.font.concert_one; "oswald" -> R.font.oswald_700; else -> R.font.bruno_ace })
     fun fecha(ctx: Context): Typeface = de(ctx, R.font.jost_300)
+    /* La Condensada es más alta que la Original al mismo tamaño (85 contra 70 de alto en los números):
+       se achica para que se vea igual de grande y quepa de orilla a orilla como las demás */
+    fun factor(): Float = when (Ajustes.letra) { "oswald" -> 0.82f; else -> 1f }
 }

@@ -111,7 +111,7 @@ fun Encabezado(titulo: String, atras: Pair<String, Int>?, adelante: Pair<String,
         Box(Modifier.weight(1f)) {
             if (atras != null) Text("← ${atras.first}", color = tinta, fontFamily = JOST_A, fontSize = 16.sp, modifier = Modifier.pulsable { ir(atras.second) }.padding(4.dp))
         }
-        Text(titulo, color = tinta, fontFamily = f, fontSize = 22.sp)
+        Text(titulo, color = tinta, fontFamily = f, fontSize = 22.sp * Letras.factor())
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             if (adelante != null) Text("${adelante.first} →", color = tinta, fontFamily = JOST_A, fontSize = 16.sp, modifier = Modifier.pulsable { ir(adelante.second) }.padding(4.dp))
         }
@@ -122,7 +122,7 @@ fun Encabezado(titulo: String, atras: Pair<String, Int>?, adelante: Pair<String,
 @Composable
 private fun Pildora(texto: String, fondo: Color, tinta: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     BotonExpresivo(fondo, modifier.widthIn(min = 200.dp), onClick = onClick) {
-        Text(texto, color = tinta, fontFamily = familiaDigitos(), fontSize = 16.sp, modifier = Modifier.padding(horizontal = 28.dp, vertical = 13.dp))
+        Text(texto, color = tinta, fontFamily = familiaDigitos(), fontSize = 16.sp * Letras.factor(), modifier = Modifier.padding(horizontal = 28.dp, vertical = 13.dp))
     }
 }
 
@@ -136,7 +136,7 @@ private fun Selector(valor: Int, t: TonosA, etiqueta: String?, max: Int, onCambi
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.width(104.dp).height(80.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(80.dp).graphicsLayer { rotationZ = giro }.clip(Galleta(9, 0.1f)).background(t.boton.copy(alpha = 0.55f)))
-            TextoRodillo("%02d".format(valor), androidx.compose.ui.text.TextStyle(fontFamily = f, fontSize = 48.sp), t.tinta)
+            TextoRodillo("%02d".format(valor), androidx.compose.ui.text.TextStyle(fontFamily = f, fontSize = 48.sp * Letras.factor()), t.tinta)
         }
         Tambor(valor, 0, max, { n -> vueltas += (n - valor); onCambio(n - valor) }, t.tinta, t.boton, Modifier.width(104.dp).height(44.dp))
         if (etiqueta != null) Text(etiqueta, color = t.tenue, fontFamily = JOST_A, fontSize = 13.sp)
@@ -144,7 +144,7 @@ private fun Selector(valor: Int, t: TonosA, etiqueta: String?, max: Int, onCambi
 }
 
 @Composable
-private fun Separador(t: TonosA) = Text(":", color = t.tinta, fontFamily = familiaDigitos(), fontSize = 44.sp, modifier = Modifier.padding(bottom = 60.dp))
+private fun Separador(t: TonosA) = Text(":", color = t.tinta, fontFamily = familiaDigitos(), fontSize = 44.sp * Letras.factor(), modifier = Modifier.padding(bottom = 60.dp))
 
 private val LETRAS = listOf("L", "M", "X", "J", "V", "S", "D")
 
@@ -182,7 +182,7 @@ fun PantallaAlarmas(atras: Pair<String, Int>?, adelante: Pair<String, Int>?) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f).graphicsLayer { alpha = apagada }.pulsable(hundir = 0.97f) { editando = a }) {
-                            Text("%02d:%02d".format(a.hora, a.minuto), color = t.tinta, fontFamily = f, fontSize = 30.sp)
+                            Text("%02d:%02d".format(a.hora, a.minuto), color = t.tinta, fontFamily = f, fontSize = 30.sp * Letras.factor())
                             Text(a.nombre.ifBlank { "Alarma" }, color = t.tenue, fontFamily = JOST_A, fontSize = 14.sp)
                             Text(diasTexto(a.dias), color = t.tenue, fontFamily = JOST_A, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                         }
@@ -191,7 +191,7 @@ fun PantallaAlarmas(atras: Pair<String, Int>?, adelante: Pair<String, Int>?) {
                             BotonExpresivo(fondoAct, Modifier.width(92.dp).height(38.dp), redondo = a.activa, onClick = {
                                 val i = Alarmas.lista.indexOfFirst { it.id == a.id }
                                 if (i >= 0) { val n = a.copy(activa = !a.activa); Alarmas.lista[i] = n; Alarmas.guardar(ctx); if (n.activa) aviso = Alarmas.faltaTexto(n) }
-                            }) { Cambiante(if (a.activa) "Activa" else "Apagada") { Text(it, color = if (a.activa) t.chipOnTinta else t.tinta, fontFamily = f, fontSize = 14.sp) } }
+                            }) { Cambiante(if (a.activa) "Activa" else "Apagada") { Text(it, color = if (a.activa) t.chipOnTinta else t.tinta, fontFamily = f, fontSize = 14.sp * Letras.factor()) } }
                             BotonExpresivo(t.boton, Modifier.width(92.dp).height(38.dp), redondo = false, onClick = {
                                 tonoDe = a.id
                                 elegirTono.launch(Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
@@ -200,9 +200,9 @@ fun PantallaAlarmas(atras: Pair<String, Int>?, adelante: Pair<String, Int>?) {
                                     .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                                     .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
                                     .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, if (a.tono.isBlank()) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) else Uri.parse(a.tono)))
-                            }) { Text("Tono", color = t.tinta, fontFamily = f, fontSize = 14.sp) }
+                            }) { Text("Tono", color = t.tinta, fontFamily = f, fontSize = 14.sp * Letras.factor()) }
                             BotonExpresivo(t.rojo, Modifier.width(92.dp).height(38.dp), redondo = false, onClick = { Alarmas.lista.removeAll { it.id == a.id }; Alarmas.guardar(ctx) }) {
-                                Text("Borrar", color = Color.White, fontFamily = f, fontSize = 14.sp)
+                                Text("Borrar", color = Color.White, fontFamily = f, fontSize = 14.sp * Letras.factor())
                             }
                         }
                     }
@@ -273,7 +273,7 @@ private fun EditorAlarma(e: Alarma, t: TonosA, onCerrar: () -> Unit, onGuardar: 
                         onGuardar(e.copy(hora = h, minuto = m, dias = dias, nombre = nombre.trim(), activa = true))
                     }
                     BotonExpresivo(t.boton, Modifier.fillMaxWidth().padding(top = 8.dp).height(44.dp), redondo = false, onClick = onCerrar) {
-                        Text("Cancelar", color = t.tinta, fontFamily = familiaDigitos(), fontSize = 15.sp)
+                        Text("Cancelar", color = t.tinta, fontFamily = familiaDigitos(), fontSize = 15.sp * Letras.factor())
                     }
                 }
             }
@@ -341,21 +341,21 @@ private fun Corriendo(t: TonosA, queda: Long, pausado: Boolean, ahora: Long) {
                         if (Ajustes.oscuro) Color(0xFFFFC23A) else Color(0xFFE0392B), size.width * 9f / 200f)
                 }
                 val seg = ((queda + 999) / 1000).toInt()
-                TextoRodillo("%02d:%02d:%02d".format(seg / 3600, seg / 60 % 60, seg % 60), androidx.compose.ui.text.TextStyle(fontFamily = f, fontSize = (lado.value * 0.13f).sp), t.tinta,
+                TextoRodillo("%02d:%02d:%02d".format(seg / 3600, seg / 60 % 60, seg % 60), androidx.compose.ui.text.TextStyle(fontFamily = f, fontSize = (lado.value * 0.13f).sp * Letras.factor()), t.tinta,
                     modifier = Modifier.graphicsLayer { alpha = if (pausado) (0.55f + 0.45f * kotlin.math.abs(kotlin.math.sin(ahora / 500.0)).toFloat()) else 1f })
             }
         }
         val botones: @Composable () -> Unit = {
             Column(Modifier.widthIn(max = 360.dp).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BotonExpresivo(t.boton, Modifier.height(40.dp).width(120.dp), onClick = { Temporizador.sumarMinuto(ctx) }) {
-                    Text("+1:00", color = t.tinta, fontFamily = f, fontSize = 15.sp)
+                    Text("+1:00", color = t.tinta, fontFamily = f, fontSize = 15.sp * Letras.factor())
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     BotonExpresivo(t.boton, Modifier.weight(1f).height(52.dp), redondo = pausado, onClick = { if (pausado) Temporizador.seguir(ctx) else Temporizador.pausar(ctx) }) {
-                        Cambiante(if (pausado) "Reanudar" else "Pausar") { Text(it, color = t.tinta, fontFamily = f, fontSize = 15.sp) }
+                        Cambiante(if (pausado) "Reanudar" else "Pausar") { Text(it, color = t.tinta, fontFamily = f, fontSize = 15.sp * Letras.factor()) }
                     }
                     BotonExpresivo(t.rojo, Modifier.weight(1f).height(52.dp), redondo = false, onClick = { Temporizador.cancelar(ctx) }) {
-                        Text("Cancelar", color = Color.White, fontFamily = f, fontSize = 15.sp)
+                        Text("Cancelar", color = Color.White, fontFamily = f, fontSize = 15.sp * Letras.factor())
                     }
                 }
             }

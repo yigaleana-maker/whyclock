@@ -100,11 +100,11 @@ fun PantallaFecha(ahora: Long) {
         val izquierda: @Composable (Modifier) -> Unit = { m ->
             Column(m.padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(semana, color = Color(0xFFF2B233), fontFamily = f, fontSize = (lado.value * 0.075f).sp)
+                    Text(semana, color = Color(0xFFF2B233), fontFamily = f, fontSize = (lado.value * 0.075f).sp * Letras.factor())
                     Spacer(Modifier.width(10.dp))
-                    Text(mes, color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.075f).sp)
+                    Text(mes, color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.075f).sp * Letras.factor())
                 }
-                Text("${ca.get(Calendar.DAY_OF_MONTH)}", color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.27f).sp, lineHeight = (lado.value * 0.27f).sp)
+                Text("${ca.get(Calendar.DAY_OF_MONTH)}", color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.27f).sp * Letras.factor(), lineHeight = (lado.value * 0.27f).sp * Letras.factor())
                 Text(SimpleDateFormat("MMMM yyyy", ES).format(ahora).uppercase(), color = Color(0xFFF2B233), fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                 Box(Modifier.width(lado * 0.5f).padding(top = 6.dp)) { CalendarioMes(ahora, c.copy(calendario = c.dTinta)) }
             }
@@ -148,7 +148,7 @@ fun PantallaCalendario(ahora: Long) {
         val ancho = maxWidth.value
         /* El día enorme, detrás de todo */
         Text(
-            "$hoy", color = rojo, fontFamily = f, fontSize = (min(alto * 0.95f, ancho * 0.55f)).sp, lineHeight = (alto).sp,
+            "$hoy", color = rojo, fontFamily = f, fontSize = (min(alto * 0.95f, ancho * 0.55f)).sp * Letras.factor(), lineHeight = (alto).sp * Letras.factor(),
             textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center)
         )
         Column(
@@ -200,7 +200,7 @@ fun PantallaHoraGrande(ahora: Long) {
         /* La hora gira como rodillo cada minuto */
         TextoRodillo(
             "%02d:%02d".format(ca.get(Calendar.HOUR_OF_DAY), ca.get(Calendar.MINUTE)),
-            TextStyle(fontFamily = f, fontSize = tam.sp, lineHeight = tam.sp), c1, tabular = false,
+            TextStyle(fontFamily = f, fontSize = tam.sp * Letras.factor(), lineHeight = tam.sp * Letras.factor()), c1, tabular = false,
             modifier = Modifier.align(Alignment.Center).pulsable(hundir = 0.96f) {
                 Variantes.colorGrande = (Variantes.colorGrande + 1) % PALETA_GRANDE.size; Variantes.guardar(ctx)
             }
@@ -208,7 +208,7 @@ fun PantallaHoraGrande(ahora: Long) {
         Text("Toca la hora para cambiar su color", color = c1.copy(alpha = 0.4f), fontFamily = INTER, fontSize = 12.sp,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.dp, bottom = 22.dp))
         Row(Modifier.align(Alignment.TopEnd).padding(top = 22.dp, end = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(SimpleDateFormat("EEE d", ES).format(ahora).replace(".", "").uppercase(), color = c2, fontFamily = f, fontSize = 22.sp)
+            Text(SimpleDateFormat("EEE d", ES).format(ahora).replace(".", "").uppercase(), color = c2, fontFamily = f, fontSize = 22.sp * Letras.factor())
             Spacer(Modifier.width(12.dp))
             /* Un anillito que se llena con los segundos */
             Canvas(Modifier.size(24.dp)) {
@@ -298,10 +298,10 @@ fun PantallaClima(ahora: Long) {
         val clima: @Composable (Modifier) -> Unit = { m ->
             Column(m.clickable { Clima.pedir = true }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 val e = Clima.estado
-                Text(e?.ciudad ?: "Elige tu ciudad", color = tinta, fontFamily = f, fontSize = (h * 0.06f).sp)
+                Text(e?.ciudad ?: "Elige tu ciudad", color = tinta, fontFamily = f, fontSize = (h * 0.06f).sp * Letras.factor())
                 if (e != null) {
                     Text("Humedad ${e.humedad}%", color = tinta.copy(alpha = 0.6f), fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Text("${e.temp}°", color = rojo, fontFamily = f, fontSize = (h * 0.24f).sp, lineHeight = (h * 0.26f).sp)
+                    Text("${e.temp}°", color = rojo, fontFamily = f, fontSize = (h * 0.24f).sp * Letras.factor(), lineHeight = (h * 0.26f).sp * Letras.factor())
                     Text("${Clima.icono(e.codigo)} ${Clima.texto(e.codigo)}", color = tinta, fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Text("↓ ${e.min}°   ↑ ${e.max}°", color = tinta.copy(alpha = 0.7f), fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -320,9 +320,9 @@ fun PantallaClima(ahora: Long) {
             Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 val hh = ca.get(Calendar.HOUR).let { if (it == 0) 12 else it }
                 val t = min(w * (if (horizontal) 0.2f else 0.32f), h * (if (horizontal) 0.34f else 0.2f))
-                TextoRodillo("%02d".format(hh), TextStyle(fontFamily = f, fontSize = t.sp, lineHeight = t.sp), tinta)
-                TextoRodillo("%02d".format(ca.get(Calendar.MINUTE)), TextStyle(fontFamily = f, fontSize = t.sp, lineHeight = t.sp), tinta)
-                Text(if (ca.get(Calendar.HOUR_OF_DAY) >= 12) "PM" else "AM", color = tinta.copy(alpha = 0.7f), fontFamily = f, fontSize = 18.sp)
+                TextoRodillo("%02d".format(hh), TextStyle(fontFamily = f, fontSize = t.sp * Letras.factor(), lineHeight = t.sp * Letras.factor()), tinta)
+                TextoRodillo("%02d".format(ca.get(Calendar.MINUTE)), TextStyle(fontFamily = f, fontSize = t.sp * Letras.factor(), lineHeight = t.sp * Letras.factor()), tinta)
+                Text(if (ca.get(Calendar.HOUR_OF_DAY) >= 12) "PM" else "AM", color = tinta.copy(alpha = 0.7f), fontFamily = f, fontSize = 18.sp * Letras.factor())
             }
         }
         if (horizontal) Row(Modifier.fillMaxSize()) { clima(Modifier.weight(1f).fillMaxHeight()); hora(Modifier.weight(1f).fillMaxHeight()) }
