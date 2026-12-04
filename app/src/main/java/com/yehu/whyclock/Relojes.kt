@@ -3,6 +3,7 @@ package com.yehu.whyclock
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -234,7 +235,7 @@ fun CalendarioMes(ahora: Long, c: Colores) {
             Row {
                 listOf("L", "M", "X", "J", "V", "S", "D").forEach {
                     Box(Modifier.weight(1f).aspectRatio(1.3f), contentAlignment = Alignment.Center) {
-                        Text(it, color = c.calendario.copy(alpha = 0.75f), fontFamily = familia, fontSize = tam * 0.72f)
+                        Text(it, color = c.calendario.copy(alpha = 0.75f), fontFamily = familia, fontSize = tam * 0.8f)
                     }
                 }
             }
@@ -248,13 +249,14 @@ fun CalendarioMes(ahora: Long, c: Colores) {
                     }
                     val esHoy = !tenue && num == hoy
                     Box(Modifier.weight(1f).aspectRatio(1.15f), contentAlignment = Alignment.Center) {
+                        /* Hoy: un círculo lleno, que se vea bien aunque todo sea del mismo color (modo noche) */
                         if (esHoy) Box(
-                            Modifier.fillMaxHeight(0.92f).aspectRatio(1f).clip(CircleShape)
-                                .border(2.dp, c.hoy, CircleShape)
+                            Modifier.fillMaxHeight(0.9f).aspectRatio(1f).clip(CircleShape).background(c.hoy)
                         )
                         Text(
                             "$num", fontFamily = familia, fontSize = tam,
-                            color = if (esHoy) c.hoy else c.calendario.copy(alpha = if (tenue) 0.35f else 1f)
+                            color = if (esHoy) (if (c.hoy.luminance() > 0.12f) Color.Black else Color.White)
+                                else c.calendario.copy(alpha = if (tenue) 0.35f else 1f)
                         )
                     }
                 }

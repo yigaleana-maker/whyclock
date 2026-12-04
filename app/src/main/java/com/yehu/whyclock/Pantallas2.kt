@@ -98,15 +98,33 @@ fun PantallaFecha(ahora: Long) {
         val horizontal = maxWidth > maxHeight
         val lado = if (horizontal) maxWidth / 2 else maxWidth
         val izquierda: @Composable (Modifier) -> Unit = { m ->
-            Column(m.padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(semana, color = Color(0xFFF2B233), fontFamily = f, fontSize = (lado.value * 0.075f).sp * Letras.factor())
-                    Spacer(Modifier.width(10.dp))
-                    Text(mes, color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.075f).sp * Letras.factor())
+            /* En horizontal: el día enorme y junto a él el calendario, centrados a lo alto para que nada
+               quede pegado abajo; en vertical, uno debajo del otro */
+            BoxWithConstraints(m.padding(horizontal = 28.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
+                val anchoCal = if (horizontal) min(maxWidth.value * 0.56f, maxHeight.value * 0.92f) else min(maxWidth.value * 0.7f, maxHeight.value * 0.55f)
+                val tamDia = if (horizontal) min(maxWidth.value * 0.26f, maxHeight.value * 0.42f) else lado.value * 0.27f
+                val fecha: @Composable () -> Unit = {
+                    Column {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(semana, color = Color(0xFFF2B233), fontFamily = f, fontSize = (tamDia * 0.28f).sp * Letras.factor())
+                            Spacer(Modifier.width(10.dp))
+                            Text(mes, color = c.dTinta, fontFamily = f, fontSize = (tamDia * 0.28f).sp * Letras.factor())
+                        }
+                        Text("${ca.get(Calendar.DAY_OF_MONTH)}", color = c.dTinta, fontFamily = f, fontSize = tamDia.sp * Letras.factor(), lineHeight = tamDia.sp * Letras.factor())
+                        Text(SimpleDateFormat("MMMM yyyy", ES).format(ahora).uppercase(), color = Color(0xFFF2B233), fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    }
                 }
-                Text("${ca.get(Calendar.DAY_OF_MONTH)}", color = c.dTinta, fontFamily = f, fontSize = (lado.value * 0.27f).sp * Letras.factor(), lineHeight = (lado.value * 0.27f).sp * Letras.factor())
-                Text(SimpleDateFormat("MMMM yyyy", ES).format(ahora).uppercase(), color = Color(0xFFF2B233), fontFamily = INTER, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                Box(Modifier.width(lado * 0.5f).padding(top = 6.dp)) { CalendarioMes(ahora, c.copy(calendario = c.dTinta)) }
+                val calendario: @Composable () -> Unit = {
+                    Box(Modifier.width(anchoCal.dp)) { CalendarioMes(ahora, c.copy(calendario = c.dTinta)) }
+                }
+                if (horizontal) Row(verticalAlignment = Alignment.CenterVertically) {
+                    fecha()
+                    Spacer(Modifier.width(28.dp))
+                    calendario()
+                } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    fecha()
+                    calendario()
+                }
             }
         }
         /* A la derecha la cara grande o la regla digital; se cambia tocando el reloj o con el chip, como la original */
